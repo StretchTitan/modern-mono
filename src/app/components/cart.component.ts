@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { Subject, takeUntil, Observable } from 'rxjs';
 import { CartFacadeService } from '../services/cart-facade.service';
 import { Cart, CartItem } from '../models/phone.model';
+import { CelebrationButtonComponent } from './celebration/celebration-button.component';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CelebrationButtonComponent],
   template: `
     <div class="cart-container">
       <h1>Shopping Cart</h1>
@@ -101,6 +102,7 @@ import { Cart, CartItem } from '../models/phone.model';
             <div class="checkout-actions">
               <a routerLink="/catalog" class="continue-shopping">Continue Shopping</a>
               <button (click)="purchase()" class="purchase-btn">Purchase Now</button>
+              <celebration-button></celebration-button>
             </div>
           </div>
         </div>

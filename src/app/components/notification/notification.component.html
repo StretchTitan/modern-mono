@@ -1,0 +1,42 @@
+<!-- Control Flow -->
+@if (notifications$ | async; as notifications) {
+  <div class="notification-container">
+    @for (notification of notifications; track notification.id) {
+      <div 
+        class="toast-notification">
+        
+        <!-- Notification Content -->
+        <div class="toast-content">
+          <div class="toast-icon">
+            {{ NOTIFICATION_ICONS[notification.notificationType] }}
+          </div>
+          
+          <div class="toast-message">
+            {{ notification.message }}
+          </div>
+          
+          <!-- Action Button -->
+          @if (notification.action) {
+            <div class="toast-actions">
+              <button 
+                class="toast-action-button"
+                (click)="goToCart(notification)">
+                {{ notification.action.label }}
+              </button>
+            </div>
+          }
+          
+          <!-- Close Button -->
+          @if (notification.showCloseButton) {
+            <button 
+              class="toast-close"
+              (click)="onCloseNotification(notification.id)"
+              aria-label="Close notification">
+              ✕
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}

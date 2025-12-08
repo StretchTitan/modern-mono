@@ -1,0 +1,49 @@
+<!-- Celebration Button -->
+<button 
+  class="celebration-button"
+  (click)="startCelebration()">
+  🎉 Celebrate! 🎉
+</button>
+
+<!-- Celebration Overlay with Full-Screen Scrim -->
+<div class="celebration-overlay" [class.visible]="isCelebrating()">
+  <!-- Full-screen scrim background -->
+  <div class="celebration-scrim"></div>
+  
+  <!-- Confetti Container (behind centered content) -->
+  <div class="confetti-container">
+    @for (particle of confettiParticles(); track particle.id) {
+      <div 
+        class="confetti-particle"
+        [style.left.px]="particle.x"
+        [style.top.px]="particle.y"
+        [style.background-color]="particle.color"
+        [style.width.px]="particle.size"
+        [style.height.px]="particle.size"
+        [style.transform]="'rotate(' + particle.rotation + 'deg)'"
+        [style.animation-delay]="particle.delay + 'ms'">
+      </div>
+    }
+  </div>
+  
+  <!-- Centered Content Container -->
+  <div class="celebration-content-center">
+    <!-- UI Highlight overlay (centered) -->
+    <div class="ui-highlight-overlay"></div>
+    
+    <!-- Main Celebration Content -->
+    <div class="celebration-main-content">
+      <div class="celebration-icon">🎉</div>
+      <div class="celebration-text">Celebrating!</div>
+      <div class="celebration-subtext">Enjoy the moment</div>
+      
+      <!-- Progress Bar -->
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="celebrationProgress()"></div>
+        </div>
+        <div class="progress-text">{{ (celebrationProgress()).toFixed(0) }}%</div>
+      </div>
+    </div>
+  </div>
+</div>
