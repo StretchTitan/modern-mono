@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, map, take } from 'rxjs';
 import { CartActions } from '../store/cart/cart.actions';
+import { NotificationActions } from '../store/notification/notification.actions';
 import { selectCart, selectCartItems, selectCartTotal, selectCartItemCount } from '../store/cart/cart.selectors';
 import { Cart, CartItem, Phone } from '../models/phone.model';
 
@@ -48,6 +49,11 @@ export class CartFacadeService {
    */
   addToCart(phone: Phone, quantity: number = 1, color: string = 'default'): void {
     this.store.dispatch(CartActions.addItem({ phone, quantity, color }));
+    
+    // Show success notification (will persist until manually dismissed)
+    this.store.dispatch(NotificationActions.showCartAdded({ 
+      itemName: phone.name
+    }));
   }
 
   /**
@@ -147,5 +153,24 @@ export class CartFacadeService {
     return this.getPhoneItems(phoneId).pipe(
       map(items => items.reduce((total, item) => total + item.quantity, 0))
     );
+  }
+
+  /**
+   * Process purchase and clear cart
+   */
+  purchase(): void {
+    // Get current cart state first
+    this.cartTotal$.pipe(take(1)).subscribe(total => {
+      this.cartItemCount$.pipe(take(1)).subscribe(itemCount => {
+        // Show success notification
+        this.store.dispatch(NotificationActions.showPurchaseSuccess({
+          totalAmount: total,
+          itemCount
+        }));
+        
+        // Clear the cart
+        this.store.dispatch(CartActions.clearCart());
+      });
+    });
   }
 }

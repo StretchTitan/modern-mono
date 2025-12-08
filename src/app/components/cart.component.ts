@@ -100,7 +100,7 @@ import { Cart, CartItem } from '../models/phone.model';
             
             <div class="checkout-actions">
               <a routerLink="/catalog" class="continue-shopping">Continue Shopping</a>
-              <a routerLink="/checkout" class="checkout-btn">Proceed to Checkout</a>
+              <button (click)="purchase()" class="purchase-btn">Purchase Now</button>
             </div>
           </div>
         </div>
@@ -356,6 +356,21 @@ import { Cart, CartItem } from '../models/phone.model';
       background: #059669;
     }
 
+    .purchase-btn {
+      padding: 0.75rem;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .purchase-btn:hover {
+      background: #059669;
+    }
+
     @media (max-width: 768px) {
       .cart-content {
         grid-template-columns: 1fr;
@@ -440,5 +455,9 @@ export class CartComponent implements OnInit, OnDestroy {
 
   getOrderTotal(): number {
     return this.cart.total + this.getShippingCost() + this.getTax();
+  }
+
+  purchase(): void {
+    this.cartFacade.purchase();
   }
 }

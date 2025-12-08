@@ -317,6 +317,7 @@ import { Phone, PhoneFilter } from '../models/phone.model';
       font-weight: bold;
       cursor: pointer;
       transition: background-color 0.2s;
+      margin-bottom: 0.5rem;
     }
 
     .add-to-cart-btn:hover:not(:disabled) {
