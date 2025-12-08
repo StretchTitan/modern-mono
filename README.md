@@ -24,6 +24,11 @@ By the end of this workshop, you will:
 
 ## Part 1: Setting Up the Foundation
 
+```
+nvm use
+// nvm install 24.9.0
+```
+
 ### Step 1: Create a New Nx Workspace
 
 First, let's create a new Nx workspace with the angular-standalone preset:
@@ -126,22 +131,22 @@ Try these commands to understand what Nx provides:
 
 ```bash
 # Build the application
-nx build frontend
+nx build modern-workshop
 
 # Run unit tests
-nx test frontend
+nx test modern-workshop
 
 # Run linting
-nx lint frontend
+nx lint modern-workshop
 
 # Run e2e tests
-nx e2e frontend-e2e
+nx e2e modern-workshop-e2e
 
 # Show dependency graph (opens in browser)
 nx graph
 ```
 
-### Step 8: Generate a Library
+<!-- ### Step 8: Generate a Library
 
 Create a shared library:
 
@@ -155,16 +160,15 @@ When prompted:
 
 This creates a reusable library at `libs/shared-ui/`.
 
----
+--- -->
 
 ## Part 4: Code Modification Exercises
 
 ### Exercise 1: Create a Custom Component
 
-Generate a new component in your shared library:
 
 ```bash
-nx g @nx/angular:component button --project=shared-ui --export
+nx g @nx/angular:component notification --project=modern-workshop --export
 ```
 
 This creates a button component that you can use across applications.

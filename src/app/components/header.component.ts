@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
-import { CartService } from '../services/cart.service';
+import { Subject, takeUntil, Observable } from 'rxjs';
+import { CartFacadeService } from '../services/cart-facade.service';
 import { Cart } from '../models/phone.model';
 
 @Component({
@@ -123,14 +123,18 @@ import { Cart } from '../models/phone.model';
   `]
 })
 export class HeaderComponent implements OnInit, OnDestroy {
-  private cartService = inject(CartService);
+  private cartFacade = inject(CartFacadeService);
   
+  cart$: Observable<Cart> = this.cartFacade.cart$;
   cart: Cart = { items: [], total: 0, itemCount: 0 };
   private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
-    this.cartService.getCart()
-      .pipe(takeUntil(this.destroy$))
+    // Initialize the cart from localStorage
+    this.cartFacade.initializeCart();
+    
+    // Subscribe to cart changes
+    this.cart$.pipe(takeUntil(this.destroy$))
       .subscribe(cart => {
         this.cart = cart;
       });

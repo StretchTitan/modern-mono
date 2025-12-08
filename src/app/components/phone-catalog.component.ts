@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 import { PhoneService } from '../services/phone.service';
-import { CartService } from '../services/cart.service';
+import { CartFacadeService } from '../services/cart-facade.service';
 import { Phone, PhoneFilter } from '../models/phone.model';
 
 @Component({
@@ -367,7 +367,7 @@ import { Phone, PhoneFilter } from '../models/phone.model';
 })
 export class PhoneCatalogComponent implements OnInit, OnDestroy {
   private phoneService = inject(PhoneService);
-  private cartService = inject(CartService);
+  private cartFacade = inject(CartFacadeService);
 
   phones: Phone[] = [];
   filteredPhones: Phone[] = [];
@@ -493,7 +493,7 @@ export class PhoneCatalogComponent implements OnInit, OnDestroy {
   addToCart(phone: Phone): void {
     const selectedColor = this.selectedColors[phone.id];
     if (selectedColor) {
-      this.cartService.addToCart(phone, 1, selectedColor);
+      this.cartFacade.addToCart(phone, 1, selectedColor);
       // Optional: Show success message or animation
     }
   }

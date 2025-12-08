@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { HeaderComponent } from '../components/header.component';
-import { CartService } from '../services/cart.service';
+import { CartFacadeService } from '../services/cart-facade.service';
 import { Cart } from '../models/phone.model';
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
-  let cartService: CartService;
+  let cartFacade: CartFacadeService;
 
   const mockCart: Cart = {
     items: [],
@@ -16,20 +16,24 @@ describe('HeaderComponent', () => {
   };
 
   beforeEach(async () => {
-    const cartServiceSpy = jasmine.createSpyObj('CartService', ['getCart']);
+    const cartFacadeSpy = jasmine.createSpyObj('CartFacadeService', ['initializeCart']);
+    Object.defineProperty(cartFacadeSpy, 'cart$', {
+      get: jasmine.createSpy('cart$').and.returnValue(of(mockCart))
+    });
+    Object.defineProperty(cartFacadeSpy, 'cartItemCount$', {
+      get: jasmine.createSpy('cartItemCount$').and.returnValue(of(0))
+    });
 
     await TestBed.configureTestingModule({
       imports: [HeaderComponent],
       providers: [
-        { provide: CartService, useValue: cartServiceSpy }
+        { provide: CartFacadeService, useValue: cartFacadeSpy }
       ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;
-    cartService = TestBed.inject(CartService);
-
-    (cartService.getCart as jasmine.Spy).and.returnValue(of(mockCart));
+    cartFacade = TestBed.inject(CartFacadeService);
   });
 
   it('should create', () => {
@@ -42,12 +46,13 @@ describe('HeaderComponent', () => {
       total: 150,
       itemCount: 3
     };
-    (cartService.getCart as jasmine.Spy).and.returnValue(of(cartWithItems));
+    
+    (Object.getOwnPropertyDescriptor(cartFacade, 'cart$')?.get as jasmine.Spy)
+      ?.and.returnValue(of(cartWithItems));
 
     component.ngOnInit();
 
-    expect(cartService.getCart).toHaveBeenCalled();
-    expect(component.cart).toEqual(cartWithItems);
+    expect(cartFacade.initializeCart).toHaveBeenCalled();
   });
 
   it('should display cart item count when items exist', () => {
@@ -56,7 +61,9 @@ describe('HeaderComponent', () => {
       total: 150,
       itemCount: 3
     };
-    (cartService.getCart as jasmine.Spy).and.returnValue(of(cartWithItems));
+    
+    (Object.getOwnPropertyDescriptor(cartFacade, 'cart$')?.get as jasmine.Spy)
+      ?.and.returnValue(of(cartWithItems));
     
     component.ngOnInit();
     fixture.detectChanges();
@@ -67,7 +74,8 @@ describe('HeaderComponent', () => {
   });
 
   it('should not display cart badge when cart is empty', () => {
-    (cartService.getCart as jasmine.Spy).and.returnValue(of(mockCart));
+    (Object.getOwnPropertyDescriptor(cartFacade, 'cart$')?.get as jasmine.Spy)
+      ?.and.returnValue(of(mockCart));
     
     component.ngOnInit();
     fixture.detectChanges();

@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
-import { CartService } from '../services/cart.service';
+import { Subject, takeUntil, Observable } from 'rxjs';
+import { CartFacadeService } from '../services/cart-facade.service';
 import { Cart, CartItem } from '../models/phone.model';
 
 @Component({
@@ -388,14 +388,18 @@ import { Cart, CartItem } from '../models/phone.model';
   `]
 })
 export class CartComponent implements OnInit, OnDestroy {
-  private cartService = inject(CartService);
+  private cartFacade = inject(CartFacadeService);
   
+  cart$: Observable<Cart> = this.cartFacade.cart$;
   cart: Cart = { items: [], total: 0, itemCount: 0 };
   private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
-    this.cartService.getCart()
-      .pipe(takeUntil(this.destroy$))
+    // Initialize the cart from localStorage
+    this.cartFacade.initializeCart();
+    
+    // Subscribe to cart changes
+    this.cart$.pipe(takeUntil(this.destroy$))
       .subscribe(cart => {
         this.cart = cart;
       });
@@ -407,17 +411,17 @@ export class CartComponent implements OnInit, OnDestroy {
   }
 
   increaseQuantity(item: CartItem): void {
-    this.cartService.updateQuantity(item.phone.id, item.color, item.quantity + 1);
+    this.cartFacade.updateQuantity(item.phone.id, item.quantity + 1, item.color);
   }
 
   decreaseQuantity(item: CartItem): void {
     if (item.quantity > 1) {
-      this.cartService.updateQuantity(item.phone.id, item.color, item.quantity - 1);
+      this.cartFacade.updateQuantity(item.phone.id, item.quantity - 1, item.color);
     }
   }
 
   removeItem(item: CartItem): void {
-    this.cartService.removeFromCart(item.phone.id, item.color);
+    this.cartFacade.removeFromCart(item.phone.id, item.color);
   }
 
   getItemTotal(item: CartItem): number {

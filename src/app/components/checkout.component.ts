@@ -2,8 +2,8 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
-import { CartService } from '../services/cart.service';
+import { Subject, takeUntil, Observable } from 'rxjs';
+import { CartFacadeService } from '../services/cart-facade.service';
 import { OrderService } from '../services/order.service';
 import { Cart, Customer, Order } from '../models/phone.model';
 
@@ -582,10 +582,11 @@ import { Cart, Customer, Order } from '../models/phone.model';
   `]
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
-  private cartService = inject(CartService);
+  private cartFacade = inject(CartFacadeService);
   private orderService = inject(OrderService);
   private router = inject(Router);
 
+  cart$: Observable<Cart> = this.cartFacade.cart$;
   cart: Cart = { items: [], total: 0, itemCount: 0 };
   processing = false;
   orderPlaced = false;
@@ -621,8 +622,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
-    this.cartService.getCart()
-      .pipe(takeUntil(this.destroy$))
+    // Initialize the cart from localStorage
+    this.cartFacade.initializeCart();
+    
+    // Subscribe to cart changes
+    this.cart$.pipe(takeUntil(this.destroy$))
       .subscribe(cart => {
         this.cart = cart;
         if (cart.items.length === 0) {
@@ -646,7 +650,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (order) => {
             this.confirmedOrder = order;
-            this.cartService.clearCart();
+            this.cartFacade.clearCart();
             this.orderPlaced = true;
             this.processing = false;
           },
