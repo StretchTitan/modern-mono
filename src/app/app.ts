@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { NxWelcome } from './nx-welcome';
+import { HeaderComponent } from './components/header.component';
+// import { NotificationComponent } from './components/notification/notification.component';
 
 @Component({
-  imports: [NxWelcome, RouterModule],
+  imports: [HeaderComponent, RouterModule],
+  // imports: [HeaderComponent, RouterModule, NotificationComponent],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
-  protected title = 'modern-workshop';
+  protected title = 'Phone Store - Mobile Phone Shopping';
 }
