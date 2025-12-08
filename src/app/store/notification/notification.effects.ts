@@ -34,6 +34,7 @@ export class NotificationEffects {
         if (action.action) {
           // Execute the action function if provided
           try {
+            // LOL
             action.action.action();
           } catch (error) {
             console.warn('Error executing notification action:', error);
